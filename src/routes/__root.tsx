@@ -124,8 +124,31 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Kalimati moved to https://halimfaroug.github.io/kalimati/ (Learning Journeys).
+// Visitors to the old Vercel address are forwarded there with their saved progress.
+const NEW_HOME = "https://halimfaroug.github.io/kalimati/";
+const CARRY_KEYS = ["kalimati.progress.v2", "kalimati.scores.v1"];
+function forwardFromOldAddress() {
+  if (typeof window === "undefined" || window.location.hostname !== "kalimati-crafter.vercel.app") return;
+  let url = NEW_HOME;
+  try {
+    const data: Record<string, string> = {};
+    for (const k of CARRY_KEYS) {
+      const v = localStorage.getItem(k);
+      if (v !== null) data[k] = v;
+    }
+    if (Object.keys(data).length) {
+      url += "#carry=" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+  } catch {
+    /* keep plain url */
+  }
+  window.location.replace(url);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(forwardFromOldAddress, []);
 
   return (
     <QueryClientProvider client={queryClient}>
